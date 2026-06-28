@@ -1,0 +1,84 @@
+# Solid Queue Recurring Jobs Configuration
+# Documentation: https://github.com/basecamp/solid_queue#recurring-tasks
+
+# Production schedule - runs in production environment
+production:
+  # ERTA Countdown Monitor - Daily at 1:00 AM
+  erta_countdown_monitor:
+    class: ERTACountdownMonitorJob
+    schedule: "0 1 * * *"
+    queue: default
+
+  # Attendance Breach Scanner - Daily at 2:00 AM
+  attendance_breach_scan:
+    class: AttendanceBreachScanJob
+    schedule: "0 2 * * *"  # Cron format: minute hour day month weekday
+    queue: default
+    
+  # Payroll Calculator - Monthly on 1st day at 3:00 AM
+  payroll_compute:
+    class: PayrollComputeJob
+    schedule: "0 3 1 * *"  # Runs at 3:00 AM on the 1st of every month
+    queue: default
+
+  # Payment Reconciliation - Daily at 11:00 PM
+  payment_reconciliation:
+    class: PaymentReconciliationJob
+    schedule: "0 23 * * *"  # Runs at 11:00 PM every day
+    queue: default
+
+  # JWT Denylist Cleanup - Daily at 4:00 AM
+  # Purges expired tokens from jwt_denylist so the table doesn't grow unbounded.
+  jwt_cleanup:
+    class: JwtCleanupJob
+    schedule: "0 4 * * *"
+    queue: default
+
+  # Meklit Batch Response Check - Every 6 hours
+  # Polls ERTA API for responses to submitted batches
+  meklit_batch_check:
+    class: MeklitBatchResponseCheckJob
+    schedule: "0 */6 * * *"
+    queue: default
+
+# Development schedule - for testing recurring jobs locally
+development:
+  # ERTA Countdown Monitor - Every hour for testing
+  erta_countdown_monitor:
+    class: ERTACountdownMonitorJob
+    schedule: "0 * * * *"
+    queue: default
+
+  # Attendance Breach Scanner - Every hour for testing
+  attendance_breach_scan:
+    class: AttendanceBreachScanJob
+    schedule: "0 * * * *"  # Every hour at minute 0
+    queue: default
+    
+  # Payroll Calculator - Daily at midnight for testing
+  payroll_compute:
+    class: PayrollComputeJob
+    schedule: "0 0 * * *"  # Daily at midnight
+    queue: default
+
+  # Payment Reconciliation - Every 6 hours for testing
+  payment_reconciliation:
+    class: PaymentReconciliationJob
+    schedule: "0 */6 * * *"  # Every 6 hours
+    queue: default
+
+  # JWT Denylist Cleanup - Every 6 hours for testing
+  jwt_cleanup:
+    class: JwtCleanupJob
+    schedule: "0 */6 * * *"
+    queue: default
+
+  # Meklit Batch Response Check - Every 6 hours for testing
+  meklit_batch_check:
+    class: MeklitBatchResponseCheckJob
+    schedule: "0 */6 * * *"
+    queue: default
+
+# Test environment - no recurring jobs
+test:
+  # Empty - recurring jobs disabled in test environment
